@@ -29,7 +29,7 @@ Two things are new compared with how the voice guide alone would write:
 | Sources | Every number and external claim | Linked, with publisher and year. |
 | Closing | Measured closing thought and the invitation | From the voice guide. |
 
-Length: 1,600 to 1,900 words, nine `##` sections (the published archive, Dec 2026). Long enough to be the best answer, short enough to be read.
+Length: 1,200 to 1,800 words of body text, nine `##` sections (the published archive runs 1,230 to 1,420, Dec 2026). Long enough to be the best answer, short enough to be read.
 
 ## Writing rules for search and agents
 

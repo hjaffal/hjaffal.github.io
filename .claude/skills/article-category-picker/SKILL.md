@@ -62,7 +62,7 @@ Fit decides. Balance is a tie-breaker only: if two topics tie on fit, pick the o
 
 Every current article follows the same template. Flag any gap:
 
-- Body length 1,600 to 1,900 words.
+- Body length 1,200 to 1,800 words (front matter excluded; the archive runs 1,230 to 1,420).
 - 9 `##` sections.
 - Front matter has `title`, `subtitle`, `share-title`, `share-description`, `excerpt`, `tldr`, `keywords`, `faq` (3 or 4 questions), `author`, `reading_topics`.
 - Plain language for leaders; one idea per section; ends with a concrete next step.

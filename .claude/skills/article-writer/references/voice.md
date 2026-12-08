@@ -93,7 +93,7 @@ Complete sentences of varied length, a calm and precise register, warm without b
 6. **Questions to put to your team:** three to five, for the next investment meeting.
 7. **A closing thought:** one measured line that leaves the insight with the reader. The invitation to share a view is added by the website's article layout, so it is not repeated in the article body.
 
-Typical article length: 1,600 to 1,900 words, the range in `references/article-standard.md`.
+Typical article length: 1,200 to 1,800 words, the range in `references/article-standard.md`.
 
 ### Writing for individuals (career pieces)
 

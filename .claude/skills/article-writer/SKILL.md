@@ -91,38 +91,27 @@ Wait for approval or changes before drafting. Keep to the article asked for; do 
 
 - File: `_drafts/slug.md` by default (Jekyll does not publish drafts). Move it to `_posts/YYYY-MM-DD-slug.md` only when Hasan says to publish, or save it where he says. Slug from the headline, lowercase with dashes.
 - Front matter: the template in `references/article-standard.md`, with `reading_topics:` set to the category id, `author: Hasan Jaffal` and `last-updated` set to today. Copy `layout`, `cover-img`, `share-img` and `tags` conventions from the most recent post in the same topic.
-- Body: 1,600 to 1,900 words, nine `##` sections, no H1 in the body (the layout renders the title).
+- Body: 1,200 to 1,800 words (the archive runs about 1,250), nine `##` sections, no H1 in the body (the layout renders the title).
 - The `tldr` is the short answer; the layout shows it. Do not repeat it as a body paragraph unless the latest posts do.
 - Do not add a newsletter or "Share your view" call to action in the body: the layout adds the invitation.
 - Do not write image files. If an image is wanted, say so and propose alt text.
 
-## Step 7: Check before handing over
+## Step 7: Review before handing over
 
-Run each check and report every failure, not only a pass:
+Run the `article-reviewer` skill on the draft (`../article-reviewer/SKILL.md`). It scores compliance with the voice guide and article standard (0 to 10) and human-likeness (0 to 10), with every deduction listed.
 
-1. The checklist in `references/article-standard.md`, item by item.
-2. Voice: banned words, dashes used as punctuation, US spellings in prose, one-word sentences, "it's not X, it's Y" more than once, staccato runs, "strong teams vs average teams", "pick your side", selling language, more than one personal line, a personal line in the short answer or FAQ. Each Find, Lead, Prove section ends with a sponsor decision. It reads as executive first, with substance, not as a how-to.
-3. Receipts: every number has its source and year in the same sentence and a link; every illustrative example is labelled; no unverified pattern statement.
-4. Findability: short answer identical to `tldr`; headings are literal questions; each section's first sentence stands alone; meta description 140 to 155 characters; title under 70.
-5. Depth: word count of the body and the `##` count (Step 4 of `article-category-picker`).
-6. Mix: the topic counts before and after (Step 1 of `article-category-picker`).
-7. If the site builds locally: `bundle exec jekyll build` then `python3 scripts/check-publication.py`.
+- Fix every issue it lists that you can fix without new facts, then run it again. Report the scores from the final run, and the first run's scores beside them.
+- Target: compliance 9 or more, human-likeness 8 or more. If the draft cannot reach that without facts only Hasan has (a pattern statement, a case, a number), say so and list what is needed.
 
-Quick mechanical scan (body only, run from repo root):
+Also check, outside the reviewer:
 
-```bash
-f=_drafts/<file>.md
-awk 'BEGIN{n=0} /^---$/{n++; next} n>=2' "$f" > /tmp/body.md
-wc -w /tmp/body.md; grep -c '^## ' /tmp/body.md
-grep -n -i -E "\b(revolutionar|game.chang|unlock|unleash|harness|leverag|journey|transformative|cutting.edge|seamless|robust|supercharge|landscape|dive in|fast.paced|it's important to note|here's the thing|pick your side)" /tmp/body.md
-grep -n -E ' — | – | - ' /tmp/body.md
-grep -n -E '\b(organization|program|color|optimize|analyze|behavior)\b' /tmp/body.md
-```
+1. Mix: the topic counts before and after (Step 1 of `article-category-picker`).
+2. If the site builds locally: `bundle exec jekyll build` then `python3 scripts/check-publication.py`.
 
 ## Output
 
 1. Where the draft file is, with the word and section counts.
-2. The check results as a short list, each failure with its fix.
+2. The reviewer's two scores (first and final run) and its remaining issues, each with its fix.
 3. Every assumption made, and what Hasan must confirm: facts, numbers marked [Guessing], pattern statements, the personal line.
 
 Do not publish, commit, push or open a pull request unless Hasan asks.
