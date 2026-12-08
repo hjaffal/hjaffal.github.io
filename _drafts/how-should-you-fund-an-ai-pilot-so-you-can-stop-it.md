@@ -52,7 +52,7 @@ Staged funding works only if each stage has a result that can be checked. Write 
 | 3. Live trial | A small group using the output in real work | The decision the model supports changes, and the business result moves |
 | 4. Scale decision | Integration, training and support for wider use | The full cost per unit of result is below the agreed ceiling |
 
-The first stage is the cheapest. It is also the one most often skipped. Without a baseline, every later gate becomes a matter of opinion. I would rather lose a month confirming the baseline than spend a year arguing about whether the pilot worked.
+The first stage is the cheapest. It is also the easiest to skip when a deadline is close. Without a baseline, every later gate becomes a matter of opinion. I would rather lose a month confirming the baseline than spend a year arguing about whether the pilot worked.
 
 **Decision for the sponsor:** what result, measured how, releases each tranche, and what is the most you will spend before the first real evidence arrives?
 
