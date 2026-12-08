@@ -283,7 +283,9 @@ def main():
     em = len(re.findall(r"—", body))
     if em:
         H.append(("em dashes", f"{em} em dashes", 1.0 if em > 5 else 0.5))
-    lines = [l for l in body.splitlines() if l.strip() and not l.startswith("#")]
+    # The template requires the team questions and Sources as lists: leave them out.
+    lines = [l for sec in secs if not re.match(r"(questions to|sources)", sec["h"], re.I)
+             for l in sec["lines"] if l.strip() and not l.startswith("#")]
     listy = [l for l in lines if re.match(r"^\s*(\d+\.|[-*])\s", l)]
     if lines and len(listy) / len(lines) > 0.30:
         H.append(("list overuse", f"{len(listy)} of {len(lines)} body lines are list items", 1.0))
