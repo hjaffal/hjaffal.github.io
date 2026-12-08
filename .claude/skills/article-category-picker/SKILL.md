@@ -78,3 +78,7 @@ Reply with:
 5. **Front matter line** to paste: `reading_topics:` with the chosen id(s).
 
 Ask before editing the post file, committing or pushing.
+
+## Works with
+
+- `article-writer`: writes the article for a chosen topic; this skill confirms the fit and the depth.
