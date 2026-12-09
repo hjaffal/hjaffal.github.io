@@ -72,8 +72,15 @@ export function compare(rows, key, today) {
   const prev = stat(rows, key, addDays(today, -59), addDays(today, -30));
   const year = stat(rows, key, addDays(today, -364), today);
   const total = WEEKLY_TOTAL.has(key);
-  const pick = (s) => (s.days ? (total ? (s.sum / s.days) * 7 : s.avg) : null);
-  const now = pick(cur); const before = pick(prev); const yr = pick(year);
+  // Training totals are spread over every synced day: rest days have no value for the field.
+  const pick = (s, from, to) => {
+    if (!total) return s.avg;
+    const synced = rows.filter((r) => r.date >= from && r.date <= to).length;
+    return synced ? ((s.sum || 0) / synced) * 7 : null;
+  };
+  const now = pick(cur, addDays(today, -29), today);
+  const before = pick(prev, addDays(today, -59), addDays(today, -30));
+  const yr = pick(year, addDays(today, -364), today);
   const f = fieldInfo(key);
   const delta = now !== null && before !== null ? now - before : null;
   const good = delta === null || !f.better || Math.abs(delta) < 1e-9 ? null : (delta > 0) === (f.better === 'up');
@@ -92,7 +99,7 @@ export function findings(rows, today) {
     let s = `${f.label}: ${fmtNum(c.now, key)} ${unit} over the last 30 days`;
     if (c.delta !== null && Math.abs(c.delta) >= (Math.abs(c.before || 0) * 0.03 || 0.05)) s += `, ${c.delta > 0 ? 'up' : 'down'} ${fmtNum(Math.abs(c.delta), key)} on the 30 days before`;
     else if (c.before !== null) s += ', about the same as the 30 days before';
-    if (c.year !== null && c.days) s += ` (12-month average ${fmtNum(c.year, key)})`;
+    if (c.year !== null) s += ` (12-month average ${fmtNum(c.year, key)})`;
     out.push({ text: s + '.', good: c.good });
   }
   if (fields.includes('sleep_h')) {

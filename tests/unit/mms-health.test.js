@@ -28,6 +28,13 @@ describe('MMS health analysis', () => {
     expect(c.good).toBe(true);
     expect(compare(rows, 'sleep_h', today).good).toBeNull();
     expect(compare(rows, 'run_km', today)).toMatchObject({ perWeek: true });
+    // 8 km every Monday is about 8 km a week, not 8 km a day.
+    const run = compare(rows, 'run_km', today);
+    expect(run.now).toBeGreaterThan(7);
+    expect(run.now).toBeLessThan(10);
+    // A month without runs is 0, not missing.
+    const rested = rows.map((r) => (r.date > '2026-11-09' ? { ...r, run_km: undefined } : r));
+    expect(compare(rested, 'run_km', today).now).toBe(0);
   });
   it('writes findings', () => {
     const f = findings(rows, today).map((x) => x.text);

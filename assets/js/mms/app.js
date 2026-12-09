@@ -156,6 +156,7 @@ function homeView() {
   return `<div class="mms-hero"><h1 class="mms-h1">${esc(finding)}</h1>
     <p class="mms-muted">${YEAR} plan, ${ms.length} milestones. ${att.length ? `<a href="#milestones" data-act="filter-attention">Show what needs attention</a>` : ''}</p></div>
   <section class="mms-grid" aria-label="Insights">${plannedCard(ms, done)}${areaCard()}${counterCard(ms)}${activityCard()}</section>
+  ${goalsList()}
   <div class="mms-cols">
     <section class="mms-card"><h2 class="mms-h2">Next steps due</h2><p class="mms-muted mms-small">Overdue and the next 14 days</p>${dueList()}</section>
     <section class="mms-card"><h2 class="mms-h2">New from Claude and agents</h2><p class="mms-muted mms-small">Last 14 days. Undo puts the record back as it was.</p>${agentFeed()}</section>
@@ -163,6 +164,15 @@ function homeView() {
   ${healthStrip()}`;
 }
 
+function goalsList() {
+  const all = milestonesSorted().filter((m) => m.status !== 'dropped');
+  const cards = D('goals').slice().sort(byOrder).map((g) => {
+    const ms = all.filter((m) => m.goalId === g.id);
+    return `<div class="mms-card"><h3 class="mms-h3"><a href="#goal-${esc(g.id)}">${esc(g.code)} ${esc(g.title)}</a></h3>
+      ${ms.length ? `<ul class="mms-list">${ms.map((m) => `<li><a href="#milestone-${esc(m.id)}">${esc(m.code)} ${esc(m.title)}</a> <span class="mms-small mms-muted">${esc([m.when, m.status || 'not started'].filter(Boolean).join(' · '))}</span></li>`).join('')}</ul>` : '<p class="mms-muted">No milestones yet.</p>'}</div>`;
+  }).join('');
+  return cards ? `<section class="mms-mb"><h2 class="mms-h2">Goals and milestones</h2><div class="mms-hcharts">${cards}</div></section>` : '';
+}
 function plannedCard(ms, done) {
   const total = ms.length || 1;
   const rows = [1, 2, 3, 4].map((q) => {
