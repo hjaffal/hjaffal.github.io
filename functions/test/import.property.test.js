@@ -45,7 +45,7 @@ jest.mock("firebase-admin", () => {
     firestore: firestoreFn,
     initializeApp: jest.fn(),
     auth: () => ({
-      verifyIdToken: jest.fn().mockResolvedValue({ uid: "admin-user" }),
+      verifyIdToken: jest.fn().mockResolvedValue({ uid: "admin-user", email: "jaftalks@gmail.com", email_verified: true }),
     }),
   };
 });

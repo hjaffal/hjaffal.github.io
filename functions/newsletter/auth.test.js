@@ -18,7 +18,7 @@ describe("verifyAdminToken", () => {
   });
 
   it("returns decoded token for valid Bearer token", async () => {
-    const decodedToken = { uid: "user123", email: "admin@example.com" };
+    const decodedToken = { uid: "user123", email: "jaftalks@gmail.com", email_verified: true };
     mockVerifyIdToken.mockResolvedValue(decodedToken);
 
     const req = { headers: { authorization: "Bearer valid-token-123" } };
@@ -76,5 +76,23 @@ describe("verifyAdminToken", () => {
     await expect(verifyAdminToken(req)).rejects.toMatchObject({
       statusCode: 401
     });
+  });
+
+  it("throws 403 for a valid token that belongs to someone else", async () => {
+    mockVerifyIdToken.mockResolvedValue({ uid: "x", email: "someone@example.com", email_verified: true });
+    const req = { headers: { authorization: "Bearer other-token" } };
+    await expect(verifyAdminToken(req)).rejects.toMatchObject({ statusCode: 403 });
+  });
+
+  it("throws 403 when the owner's email is not verified", async () => {
+    mockVerifyIdToken.mockResolvedValue({ uid: "x", email: "jaftalks@gmail.com", email_verified: false });
+    const req = { headers: { authorization: "Bearer unverified" } };
+    await expect(verifyAdminToken(req)).rejects.toMatchObject({ statusCode: 403 });
+  });
+
+  it("accepts the owner's email in any letter case", async () => {
+    mockVerifyIdToken.mockResolvedValue({ uid: "x", email: "JafTalks@Gmail.com", email_verified: true });
+    const req = { headers: { authorization: "Bearer ok" } };
+    await expect(verifyAdminToken(req)).resolves.toMatchObject({ uid: "x" });
   });
 });

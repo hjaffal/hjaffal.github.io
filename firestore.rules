@@ -18,7 +18,31 @@ service cloud.firestore {
       allow read, write: if false;
     }
 
-    // Default deny for any other collection
+    // ===== MMS (Me Management System, hasanjaffal.com/MMS) =====
+    // Owner only: the site owner's Google account with a verified email.
+    // Also in functions/mms/owner.js (OWNER_EMAIL). Change both together.
+    function isOwner() {
+      return request.auth != null
+        && request.auth.token.email != null
+        && request.auth.token.email.lower() == 'jaftalks@gmail.com'
+        && request.auth.token.email_verified == true;
+    }
+
+    // Records the owner edits in the MMS page. Cloud Functions (Admin SDK)
+    // bypass these rules for Claude, agents and the audit trigger.
+    match /mms/data/{coll}/{docId} {
+      allow read: if isOwner() && coll in [
+        'goals', 'milestones', 'status_updates', 'orgs', 'contacts', 'leads',
+        'conversations', 'next_steps', 'links', 'metrics', 'activity',
+        'agents', 'settings'];
+      allow create, update, delete: if isOwner() && coll in [
+        'goals', 'milestones', 'orgs', 'contacts', 'leads',
+        'conversations', 'next_steps', 'links', 'metrics', 'settings'];
+      // activity and status_updates are written only by the audit trigger;
+      // agents (token hashes) only by the mms function.
+    }
+
+    // Default deny for any other collection (includes mms_oauth_*)
     match /{document=**} {
       allow read, write: if false;
     }

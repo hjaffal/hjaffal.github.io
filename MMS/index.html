@@ -1,0 +1,33 @@
+---
+layout: null
+permalink: /MMS/
+sitemap: false
+---
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MMS</title>
+{% include noindex.html %}
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect x='25.5' y='1.5' width='12' height='12' rx='2.5' fill='%23FF6B4A'/%3E%3Crect x='25.5' y='19.5' width='12' height='12' rx='2.5' fill='%235B2EFF'/%3E%3Crect x='25.5' y='34.5' width='12' height='12' rx='2.5' fill='%235B2EFF'/%3E%3Crect x='10.5' y='34.5' width='12' height='12' rx='2.5' fill='%235B2EFF'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@500;700&display=swap">
+<link rel="stylesheet" href="{{ '/assets/css/mms.css' | relative_url }}?v={{ site.time | date: '%s' }}">
+<script>
+  window.MMS_CONFIG = {
+    apiKey: "{{ site.data.firebase.firebase_api_key }}",
+    authDomain: "{{ site.data.firebase.firebase_auth_domain }}",
+    projectId: "{{ site.data.firebase.firebase_project_id }}",
+    fnMms: "{{ site.data.firebase.fn_mms }}"
+  };
+</script>
+</head>
+<body class="mms">
+<div id="mms-root"><p class="mms-wrap mms-main mms-muted">Loading MMS…</p></div>
+<noscript><p class="mms-wrap">MMS needs JavaScript.</p></noscript>
+<script type="module" src="{{ '/assets/js/mms/app.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>
+</body>
+</html>

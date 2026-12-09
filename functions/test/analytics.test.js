@@ -12,7 +12,7 @@ jest.mock("firebase-admin", () => {
   return {
     firestore: () => mockDb,
     auth: () => ({
-      verifyIdToken: jest.fn().mockResolvedValue({ uid: "admin-user" }),
+      verifyIdToken: jest.fn().mockResolvedValue({ uid: "admin-user", email: "jaftalks@gmail.com", email_verified: true }),
     }),
   };
 });
@@ -84,7 +84,7 @@ describe("getAnalytics", () => {
 
       // Restore
       admin.auth = () => ({
-        verifyIdToken: jest.fn().mockResolvedValue({ uid: "admin-user" }),
+        verifyIdToken: jest.fn().mockResolvedValue({ uid: "admin-user", email: "jaftalks@gmail.com", email_verified: true }),
       });
     });
   });

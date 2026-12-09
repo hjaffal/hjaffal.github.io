@@ -18,6 +18,13 @@ const GITHUB_PAT = defineSecret("GITHUB_PAT");
 const { manageLexicon } = require("./posts/lexicon");
 exports.manageLexicon = manageLexicon;
 
+// ===== MMS (Me Management System) EXPORTS =====
+const mms = require("./mms");
+exports.mms = mms.mms;
+exports.mmsAudit = mms.mmsAudit;
+exports.mmsBackup = mms.mmsBackup;
+exports.mmsExportProgress = mms.mmsExportProgress;
+
 // ===== TESTIMONIALS MODULE EXPORTS =====
 const { testimonials } = require("./testimonials");
 exports.testimonials = testimonials;

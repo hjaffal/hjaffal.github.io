@@ -102,7 +102,7 @@ const subscriberForOverview = fc.record({
 describe("Analytics Property Tests", () => {
   beforeEach(() => {
     mockDb = createMockFirestore();
-    mockVerifyIdToken = jest.fn().mockResolvedValue({ uid: "admin-user" });
+    mockVerifyIdToken = jest.fn().mockResolvedValue({ uid: "admin-user", email: "jaftalks@gmail.com", email_verified: true });
   });
 
   /**

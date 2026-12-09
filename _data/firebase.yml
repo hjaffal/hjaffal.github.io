@@ -28,6 +28,10 @@ fn_backfill_tokens: "https://europe-west1-hasanjaffal.cloudfunctions.net/backfil
 # Sproochentest testimonials
 fn_testimonials: "https://testimonials-vgheoh5xza-ew.a.run.app"
 
+# MMS (Me Management System): MCP server, OAuth for Claude, agent tokens.
+# Follows the naming of the functions above; check it after the first deploy (docs/mms/DEPLOY.md).
+fn_mms: "https://mms-vgheoh5xza-ew.a.run.app"
+
 # Firebase web config (API key is safe to expose — restricted by domain)
 firebase_api_key: "AIzaSyAc7rsjmMeWjR5AzBEOWZfFzRjOQdNZtoQ"
 firebase_auth_domain: "hasanjaffal.firebaseapp.com"
