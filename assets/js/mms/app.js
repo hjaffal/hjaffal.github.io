@@ -157,8 +157,8 @@ function homeView() {
 
   return `<div class="mms-hero"><h1 class="mms-h1">${esc(finding)}</h1>
     <p class="mms-muted">${YEAR} plan, ${ms.length} milestones. ${att.length ? `<a href="#milestones" data-act="filter-attention">Show what needs attention</a>` : ''}</p></div>
-  <section class="mms-grid" aria-label="Insights">${plannedCard(ms, done)}${areaCard()}${counterCard(ms)}${activityCard()}</section>
   ${goalsList()}
+  <section class="mms-grid" aria-label="Insights">${plannedCard(ms, done)}${areaCard()}${counterCard(ms)}${activityCard()}</section>
   <div class="mms-cols">
     <section class="mms-card"><h2 class="mms-h2">Next steps due</h2><p class="mms-muted mms-small">Overdue and the next 14 days</p>${dueList()}</section>
     <section class="mms-card"><h2 class="mms-h2">New from Claude and agents</h2><p class="mms-muted mms-small">Last 14 days. Undo puts the record back as it was.</p>${agentFeed()}</section>
@@ -170,10 +170,15 @@ function goalsList() {
   const all = milestonesSorted().filter((m) => m.status !== 'dropped');
   const cards = D('goals').slice().sort(byOrder).map((g) => {
     const ms = all.filter((m) => m.goalId === g.id);
-    return `<div class="mms-card"><h3 class="mms-h3"><a href="#goal-${esc(g.id)}">${esc(g.code)} ${esc(g.title)}</a></h3>
-      ${ms.length ? `<ul class="mms-list">${ms.map((m) => `<li><a href="#milestone-${esc(m.id)}">${esc(m.code)} ${esc(m.title)}</a> <span class="mms-small mms-muted">${esc([m.when, m.status || 'not started'].filter(Boolean).join(' · '))}</span></li>`).join('')}</ul>` : '<p class="mms-muted">No milestones yet.</p>'}</div>`;
+    const p = M.goalProgress(ms);
+    const nextUp = ms.filter((m) => m.status !== 'done').sort((a, b) => M.quarterEnd(a) - M.quarterEnd(b))[0];
+    const step = nextUp && (nextUp.steps || []).find((s) => !s.done);
+    return `<a class="mms-gcard" href="#goal-${esc(g.id)}">${ring(p, 56)}
+      <div class="mms-gcard-b"><span class="mms-code">${esc(g.code)}</span><h3>${esc(g.title)}</h3>
+      <span class="mms-segs" aria-label="${ms.length} milestones by status">${ms.map((m) => `<i class="${statusClass(m.status)}" title="${esc(m.code)} ${esc(m.status || 'not started')}"></i>`).join('')}</span>
+      ${nextUp ? `<span class="mms-small"><span class="mms-muted">Next up:</span> ${esc(nextUp.code)} ${esc(step ? step.text : nextUp.title)}</span>` : ''}</div></a>`;
   }).join('');
-  return cards ? `<section class="mms-mb"><h2 class="mms-h2">Goals and milestones</h2><div class="mms-hcharts">${cards}</div></section>` : '';
+  return cards ? `<section class="mms-mb"><h2 class="mms-h2">Your six goals</h2><div class="mms-gcards">${cards}</div><p class="mms-legend"><i class="sw sw-violet"></i> done <i class="sw sw-soft"></i> in progress <i class="sw sw-coral"></i> at risk <i class="sw sw-rule"></i> not started</p></section>` : '';
 }
 function plannedCard(ms, done) {
   const total = ms.length || 1;
@@ -312,10 +317,17 @@ function filterBar(key, all, shown) {
     <span class="mms-small mms-muted">Showing ${shown} of ${all}</span>${dirty ? ` <button type="button" class="mms-link-btn" data-act="f-clear" data-key="${esc(key)}">Clear filters</button>` : ''}</div>`;
 }
 function goalHeader(g, ms) {
+  const live = ms.filter((m) => m.status !== 'dropped');
   const p = M.goalProgress(ms);
-  return `<section class="mms-goal"><div class="mms-goal-main"><span class="mms-code">${esc(g.code)}</span><h2 class="mms-h2"><a href="#goal-${esc(g.id)}">${esc(g.title)}</a></h2>${g.intro ? `<p class="mms-muted">${esc(g.intro)}</p>` : ''}</div>
-    <dl class="mms-goal-meta">${g.minimum ? `<div><dt>Minimum</dt><dd>${esc(g.minimum)}</dd></div>` : ''}${g.stretch ? `<div><dt>Stretch</dt><dd>${esc(g.stretch)}</dd></div>` : ''}</dl>
-    <div class="mms-goal-prog">${bar(p)}<span class="mms-num">${p}%</span></div></section>`;
+  const c = (st) => live.filter((m) => (m.status || 'not started') === st).length;
+  const cq = Math.max(1, M.currentQuarter(now(), YEAR));
+  const lanes = [1, 2, 3, 4].map((q) => `<div class="mms-lane${q === cq && M.currentQuarter(now(), YEAR) ? ' is-now' : ''}"><span class="mms-lane-h">Q${q}</span>${live.filter((m) => M.quarterEnd(m) === q).map((m) => `<a class="mms-chipm ${statusClass(m.status)}" href="#milestone-${esc(m.id)}" title="${esc(m.code)} ${esc(m.title)} · ${esc(m.status || 'not started')} · ${M.milestoneProgress(m)}%"><b>${esc(m.code)}</b><span>${esc(m.title.length > 34 ? m.title.slice(0, 32) + '…' : m.title)}</span></a>`).join('')}</div>`).join('');
+  return `<section class="mms-goal">
+    <div class="mms-goal-head">${ring(p, 56)}
+      <div><span class="mms-code">${esc(g.code)}</span><h2 class="mms-h2"><a href="#goal-${esc(g.id)}">${esc(g.title)}</a></h2>
+      <p class="mms-small mms-muted">${live.length} milestones · ${c('done')} done · ${c('in progress')} in progress${c('at risk') ? ` · <span class="mms-warn">${c('at risk')} at risk</span>` : ''} · ${c('not started')} not started</p></div></div>
+    ${g.minimum || g.stretch ? `<dl class="mms-goal-meta">${g.minimum ? `<div><dt>Minimum</dt><dd>${esc(g.minimum)}</dd></div>` : ''}${g.stretch ? `<div><dt>Stretch</dt><dd>${esc(g.stretch)}</dd></div>` : ''}</dl>` : ''}
+    <div class="mms-lanes" aria-label="Milestones by the quarter they are due">${lanes}</div></section>`;
 }
 function healthPage() {
   const ms = milestonesSorted().filter((m) => m.areaId === 'health');
@@ -353,34 +365,44 @@ function areaExtras(area) {
 function statusSelect(m) {
   return `<select class="mms-status ${statusClass(m.status)}" data-change="ms-status" data-id="${esc(m.id)}" aria-label="Status of ${esc(m.code)}">${M.STATUSES.map((s) => `<option${s === (m.status || 'not started') ? ' selected' : ''}>${esc(s)}</option>`).join('')}</select>`;
 }
-function milestoneCard(m, forceOpen) {
-  const open = forceOpen === true || ui.open.has(m.id);
-  const flag = m.status === 'done' || m.status === 'dropped' ? '' : overdue(m) ? '<span class="mms-flag">Overdue</span>' : attention(m) ? '<span class="mms-flag">Needs attention</span>' : '';
-  return `<article class="mms-ms ${statusClass(m.status)}" id="ms-${esc(m.id)}">
-    <div class="mms-ms-top"><span class="mms-code">${esc(m.code)}</span><span class="mms-muted">${esc(m.when || '')}</span>${m.tag ? `<span class="mms-pill">${esc(m.tag)}</span>` : ''}${m.areaId && ui.route.name !== 'area' ? `<span class="mms-pill mms-pill-soft">${esc(areaName(m.areaId))}</span>` : ''}${flag}</div>
-    <h3 class="mms-ms-title"><a href="#milestone-${esc(m.id)}">${esc(m.title)}</a></h3>
-    <div class="mms-ms-row">${bar(M.milestoneProgress(m))}<span class="mms-small mms-num">${esc(progressLabel(m))}</span>${statusSelect(m)}
-      ${forceOpen === true ? '' : `<button type="button" class="mms-btn" data-act="toggle" data-id="${esc(m.id)}" aria-expanded="${open}">${open ? 'Hide' : 'Details'}</button>`}</div>
-    ${open ? milestoneDetails(m) : ''}</article>`;
+function ring(p, size) {
+  const r = size / 2 - 5; const c = 2 * Math.PI * r;
+  return `<svg class="mms-ring" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" role="img" aria-label="${p}% done"><circle cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke="#EEE9FF" stroke-width="7"/><circle cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke="#5B2EFF" stroke-width="7" stroke-linecap="round" stroke-dasharray="${((p / 100) * c).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 ${size / 2} ${size / 2})"${p ? '' : ' visibility="hidden"'}/><text x="50%" y="50%" text-anchor="middle" dominant-baseline="central" font-family="Space Grotesk, Arial, sans-serif" font-weight="700" font-size="${size > 70 ? 20 : 14}" fill="#1A1033">${p}%</text></svg>`;
 }
-function milestoneDetails(m) {
+function stepDots(steps) {
+  if (!steps.length) return '';
+  return `<span class="mms-dots" aria-hidden="true">${steps.map((s) => `<i class="${s.done ? 'on' : ''}"></i>`).join('')}</span>`;
+}
+function stepList(m, big) {
   const id = esc(m.id);
   const steps = m.steps || [];
-  const hist = D('status_updates').filter((h) => h.milestoneId === m.id).sort((a, b) => String(b.date).localeCompare(String(a.date)));
-  const counted = D('conversations').filter((c) => c.countsFor && c.countsFor === m.code).sort((a, b) => String(b.date).localeCompare(String(a.date)));
-  const links = D('links').filter((l) => l.parent && l.parent.type === 'milestone' && l.parent.id === m.id);
-  const counter = m.counter
-    ? `<div class="mms-sub"><h4>Counter</h4><div class="mms-counter"><button type="button" class="mms-btn" data-act="ctr" data-id="${id}" data-d="-1" aria-label="Minus one">−</button><strong class="mms-num">${esc(m.counter.current || 0)}</strong> of ${esc(m.counter.target)}<button type="button" class="mms-btn" data-act="ctr" data-id="${id}" data-d="1" aria-label="Plus one">+</button></div>
-       ${counted.length ? `<p class="mms-small mms-muted">Counted conversations:</p><ul class="mms-list">${counted.slice(0, 8).map(convLine).join('')}</ul>` : '<p class="mms-small mms-muted">Logging a conversation that counts toward this milestone adds 1.</p>'}</div>`
-    : `<form class="mms-sub mms-inline" data-form="ctr-add" data-id="${id}"><h4>Counter</h4><label>Track a count, target <input type="number" min="1" name="target" id="ctr-t-${id}" required></label><button class="mms-btn">Add counter</button></form>`;
-  return `<div class="mms-details">
-    <div class="mms-sub"><h4>Steps</h4>${steps.length ? `<ul class="mms-steps">${steps.map((s, i) => `<li><label><input type="checkbox" data-change="step" data-id="${id}" data-i="${i}"${s.done ? ' checked' : ''}> <span>${esc(s.text)}</span></label><button type="button" class="mms-x" data-act="step-del" data-id="${id}" data-i="${i}" aria-label="Remove step">×</button></li>`).join('')}</ul>` : '<p class="mms-small mms-muted">No steps yet.</p>'}
-      <form class="mms-inline" data-form="step-add" data-id="${id}"><input name="text" id="step-new-${id}" placeholder="Add a step" aria-label="New step" required><button class="mms-btn">Add step</button></form></div>
-    ${counter}
-    <div class="mms-sub"><h4>Notes</h4><textarea id="notes-${id}" rows="4" aria-label="Notes">${esc(m.notes || '')}</textarea><button type="button" class="mms-btn" data-act="notes-save" data-id="${id}">Save notes</button></div>
-    <div class="mms-sub"><h4>Links</h4>${linksBlock(links, 'milestone', m.id)}</div>
-    <div class="mms-sub"><h4>History</h4>${hist.length ? `<ul class="mms-hist">${hist.slice(0, 20).map((h) => `<li><span class="mms-muted">${esc(fmtDate(h.date))}</span> ${esc(h.field)}: ${esc(h.from)} → <b>${esc(h.to)}</b> <span class="mms-muted">· ${esc(sourceLabel(h.source))}</span></li>`).join('')}</ul>` : '<p class="mms-small mms-muted">No changes yet.</p>'}</div>
-  </div>`;
+  return `<ol class="mms-steps${big ? ' is-big' : ''}">${steps.map((s, i) => `<li class="${s.done ? 'is-done' : ''}"><label><input type="checkbox" data-change="step" data-id="${id}" data-i="${i}"${s.done ? ' checked' : ''}><span>${esc(s.text)}</span></label><button type="button" class="mms-x" data-act="step-del" data-id="${id}" data-i="${i}" aria-label="Remove step">×</button></li>`).join('')}</ol>
+    <form class="mms-inline mms-step-add" data-form="step-add" data-id="${id}"><input name="text" id="step-new-${id}" placeholder="Add a step" aria-label="New step" required><button class="mms-btn">Add</button></form>`;
+}
+function counterBlock(m) {
+  if (!m.counter || !(Number(m.counter.target) > 0)) return '';
+  const id = esc(m.id); const cur = Number(m.counter.current || 0); const tg = Number(m.counter.target);
+  return `<div class="mms-counter"><button type="button" class="mms-btn" data-act="ctr" data-id="${id}" data-d="-1" aria-label="Minus one">−</button><span><strong class="mms-num">${esc(cur)}</strong> <span class="mms-muted">of ${esc(tg)}</span></span><button type="button" class="mms-btn" data-act="ctr" data-id="${id}" data-d="1" aria-label="Plus one">+</button><span class="mms-ctr-bar"><span class="fill" style="width:${Math.min(100, (cur / tg) * 100)}%"></span><span class="tick" style="left:${paceFraction(m) * 100}%"></span></span></div>`;
+}
+function milestoneCard(m, forceOpen) {
+  const open = forceOpen === true || ui.open.has(m.id);
+  const steps = m.steps || [];
+  const next = steps.find((s) => !s.done);
+  const flag = m.status === 'done' || m.status === 'dropped' ? '' : overdue(m) ? '<span class="mms-flag">Overdue</span>' : attention(m) ? '<span class="mms-flag">Needs attention</span>' : '';
+  const p = M.milestoneProgress(m);
+  return `<article class="mms-ms ${statusClass(m.status)}${open ? ' is-open' : ''}" id="ms-${esc(m.id)}">
+    <div class="mms-ms-grid">
+      <div class="mms-ms-main">
+        <div class="mms-ms-top"><span class="mms-code">${esc(m.code)}</span><span class="mms-muted">${esc(m.when || '')}</span>${m.tag ? `<span class="mms-pill">${esc(m.tag)}</span>` : ''}${m.areaId && ui.route.name !== 'area' ? `<span class="mms-pill mms-pill-soft">${esc(areaName(m.areaId))}</span>` : ''}${flag}</div>
+        <h3 class="mms-ms-title"><a href="#milestone-${esc(m.id)}">${esc(m.title)}</a></h3>
+        ${m.status !== 'done' && m.status !== 'dropped' && next ? `<p class="mms-ms-next"><span class="mms-muted">Next:</span> ${esc(next.text)}</p>` : ''}
+      </div>
+      <div class="mms-ms-side">
+        <div class="mms-ms-prog"><span class="mms-num mms-b">${p}%</span>${stepDots(steps)}<span class="mms-small mms-muted">${esc(progressLabel(m))}</span></div>
+        <div class="mms-ms-acts">${statusSelect(m)}${forceOpen === true ? '' : `<button type="button" class="mms-btn mms-btn-quiet" data-act="toggle" data-id="${esc(m.id)}" aria-expanded="${open}">${open ? 'Close' : steps.length ? 'Steps' : 'Add steps'}</button>`}</div>
+      </div>
+    </div>
+    ${open && forceOpen !== true ? `<div class="mms-ms-open">${counterBlock(m)}${stepList(m)}<p class="mms-small"><a href="#milestone-${esc(m.id)}">Open the milestone for notes, links and history</a></p></div>` : ''}</article>`;
 }
 function linksBlock(links, ptype, pid) {
   return `${links.length ? `<ul class="mms-list">${links.map((l) => `<li><a href="${esc(/^https?:\/\//i.test(l.url) ? l.url : '#')}" target="_blank" rel="noopener noreferrer">${esc(l.title || l.url)}</a> <span class="mms-pill mms-pill-soft">${esc(l.kind || 'web')}</span> <button type="button" class="mms-x" data-act="archive-quiet" data-type="link" data-id="${esc(l.id)}" aria-label="Remove link">×</button></li>`).join('')}</ul>` : ''}
@@ -429,7 +451,7 @@ const FIELDS = {
   lead: [['title', 'Title', 'text', true], ['venture', 'Venture', 'area', true], ['stage', 'Stage', 'select', false, M.LEAD_STAGES], ['orgId', 'Organization', 'org'], ['contactId', 'Main contact', 'contact'], ['valueEur', 'Value (EUR)', 'number'], ['nextStepDate', 'Next step date', 'date'], ['milestoneId', 'Milestone it serves', 'milestone'], ['lostReason', 'Lost reason', 'text']],
   conversation: [['date', 'Date', 'date', true], ['type', 'Type', 'select', false, M.CONVERSATION_TYPES], ['summary', 'Summary', 'textarea', true], ['areaIds', 'Areas', 'areas'], ['emailThreadUrl', 'Email thread link', 'text']],
   goal: [['title', 'Title', 'text', true], ['intro', 'Intro', 'textarea'], ['minimum', 'Minimum', 'textarea'], ['stretch', 'Stretch', 'textarea']],
-  milestone: [['title', 'Title', 'text', true], ['when', 'When (as in the plan, e.g. Q1–Q2)', 'text'], ['qEnd', 'Due by quarter (1 to 4; empty reads it from When)', 'number'], ['tag', 'Type', 'select', false, ['', ...M.TAGS]], ['areaId', 'Area', 'area']],
+  milestone: [['title', 'Title', 'text', true], ['when', 'When (as in the plan, e.g. Q1–Q2)', 'text'], ['tag', 'Type', 'select', false, ['', ...M.TAGS]], ['areaId', 'Area', 'area']],
   next_step: [['title', 'Title', 'text', true], ['dueDate', 'Due', 'date'], ['whoseMove', 'Whose move', 'select', false, ['mine', 'theirs']]],
 };
 function fieldHtml(type, r, [key, label, kind, required, options]) {
@@ -519,15 +541,37 @@ function recordView(type, id) {
   const src = `<p class="mms-small mms-muted">Added ${esc(fmtDate(r.createdAt))}${r._source ? ` · last change by ${esc(sourceLabel(r._source))} ${esc(fmtTime(r.updatedAt))}` : ''}</p>`;
   if (type === 'milestone') {
     const g = goalOf(r);
+    const steps = r.steps || [];
+    const p = M.milestoneProgress(r);
+    const hist = D('status_updates').filter((h) => h.milestoneId === r.id).sort((a, b) => String(b.date).localeCompare(String(a.date)));
+    const counted = D('conversations').filter((c) => c.countsFor && c.countsFor === r.code).sort((a, b) => String(b.date).localeCompare(String(a.date)));
+    const follow = D('next_steps').filter((s) => s.parent && s.parent.type === 'milestone' && s.parent.id === r.id);
+    const leads = D('leads').filter((l) => l.milestoneId === r.id);
+    const flag = r.status === 'done' || r.status === 'dropped' ? '' : overdue(r) ? '<span class="mms-flag">Overdue</span>' : attention(r) ? '<span class="mms-flag">Needs attention</span>' : '';
     return `<p class="mms-small"><a href="#area-${esc(r.areaId)}">← ${esc(areaName(r.areaId))}</a>${g ? ` · <a href="#goal-${esc(g.id)}">${esc(g.code)} ${esc(g.title)}</a>` : ''}</p>${archived}
-      ${milestoneCard(r, true)}${src}<h2 class="mms-h2 mms-mt">Edit milestone</h2>${recordForm('milestone', r)}
-      <h2 class="mms-h2 mms-mt">Next steps</h2>${stepsBlock(D('next_steps').filter((s) => s.parent && s.parent.type === 'milestone' && s.parent.id === r.id), 'milestone', r.id)}
-      ${D('leads').some((l) => l.milestoneId === r.id) ? `<h2 class="mms-h2 mms-mt">Leads</h2><ul class="mms-list">${D('leads').filter((l) => l.milestoneId === r.id).map(leadLine).join('')}</ul>` : ''}`;
+      <div class="mms-mhead ${statusClass(r.status)}">${ring(p, 84)}
+        <div><div class="mms-ms-top"><span class="mms-code">${esc(r.code)}</span><span class="mms-muted">Due ${esc(r.when || 'Q' + M.quarterEnd(r))}</span>${r.tag ? `<span class="mms-pill">${esc(r.tag)}</span>` : ''}${flag}</div>
+        <h1 class="mms-h1 mms-mtitle">${esc(r.title)}</h1><div class="mms-ms-acts">${statusSelect(r)}<span class="mms-small mms-muted">${esc(progressLabel(r))}</span></div></div></div>
+      <div class="mms-mgrid">
+        <div>
+          <section class="mms-card mms-mb"><h2 class="mms-h2">Steps</h2><p class="mms-small mms-muted">Tick a step when it's done; progress follows the steps${r.counter ? ' and the count' : ''}.</p>${stepDots(steps)}${stepList(r, true)}</section>
+          ${r.counter ? `<section class="mms-card mms-mb"><h2 class="mms-h2">Count</h2><p class="mms-small mms-muted">The tick is where a steady pace puts you today. Logging a conversation that counts toward ${esc(r.code)} adds 1.</p>${counterBlock(r)}${counted.length ? `<ul class="mms-list mms-mt">${counted.slice(0, 8).map(convLine).join('')}</ul>` : ''}</section>` : ''}
+          <section class="mms-card mms-mb"><h2 class="mms-h2">Notes</h2><textarea id="notes-${esc(r.id)}" rows="5" aria-label="Notes">${esc(r.notes || '')}</textarea><button type="button" class="mms-btn" data-act="notes-save" data-id="${esc(r.id)}">Save notes</button></section>
+        </div>
+        <aside>
+          ${follow.length ? `<section class="mms-card mms-mb"><h2 class="mms-h2">Follow-ups</h2>${stepsBlock(follow, 'milestone', r.id)}</section>` : ''}
+          ${leads.length ? `<section class="mms-card mms-mb"><h2 class="mms-h2">Leads</h2><ul class="mms-list">${leads.map(leadLine).join('')}</ul></section>` : ''}
+          <section class="mms-card mms-mb"><h2 class="mms-h2">Links</h2>${linksBlock(D('links').filter((l) => l.parent && l.parent.type === 'milestone' && l.parent.id === r.id), 'milestone', r.id)}</section>
+          <section class="mms-card mms-mb"><h2 class="mms-h2">History</h2>${hist.length ? `<ul class="mms-hist">${hist.slice(0, 20).map((h) => `<li><span class="mms-muted">${esc(fmtDate(h.date))}</span> ${esc(h.field)}: ${esc(h.from)} → <b>${esc(h.to)}</b> <span class="mms-muted">· ${esc(sourceLabel(h.source))}</span></li>`).join('')}</ul>` : '<p class="mms-small mms-muted">No changes yet.</p>'}</section>
+          <details class="mms-card mms-mb"><summary class="mms-b">Edit title, timing and type</summary>${recordForm('milestone', r)}</details>
+          ${src}
+        </aside>
+      </div>`;
   }
   if (type === 'goal') {
     const ms = milestonesSorted().filter((m) => m.goalId === r.id);
     return `<p class="mms-small"><a href="#milestones">← All goals</a></p>${archived}${goalHeader(r, ms)}<div class="mms-ms-list">${ms.map(milestoneCard).join('')}</div>
-      <h2 class="mms-h2 mms-mt">Edit goal</h2>${recordForm('goal', r)}<h2 class="mms-h2 mms-mt">Links</h2>${linksBlock(D('links').filter((l) => l.parent && l.parent.type === 'goal' && l.parent.id === r.id), 'goal', r.id)}`;
+      <details class="mms-card mms-mt"><summary class="mms-b">Edit goal text</summary>${recordForm('goal', r)}</details><h2 class="mms-h2 mms-mt">Links</h2>${linksBlock(D('links').filter((l) => l.parent && l.parent.type === 'goal' && l.parent.id === r.id), 'goal', r.id)}`;
   }
   if (type === 'next_step') {
     return `<p class="mms-small">${r.parent ? `<a href="${hrefOf(r.parent.type, r.parent.id)}">← ${esc(parentLabel(r.parent))}</a>` : '<a href="#home">← Home</a>'}</p>${archived}<h1 class="mms-h1">${esc(r.title)}</h1><ul class="mms-list">${nextStepRow(r)}</ul>${src}${recordForm('next_step', r)}`;
