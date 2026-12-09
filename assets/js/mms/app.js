@@ -8,7 +8,7 @@ import * as M from './model.js';
 import { createStore, todayIso, nowIso } from './store.js';
 import { esc, fmtDate, fmtTime, daysBetween, areaName, sourceGroup, sourceLabel, typeOf, hrefOf, statusClass, bar, sparkline, LOGO } from './ui.js';
 import { buildImport, DEFAULT_HEALTH_CODES } from './import.js';
-import { healthView, findings } from './health.js';
+import { healthView, findings, attachHealthHover } from './health.js';
 
 const CFG = window.MMS_CONFIG || {};
 const OWNER = 'jaftalks@gmail.com';
@@ -34,6 +34,7 @@ const ui = {
   undone: new Set(),
   importPreview: null,
   healthRange: 365,
+  healthMetric: '',
   importText: { plan: '', progress: '', health: DEFAULT_HEALTH_CODES.join(', ') },
   admin: { agents: null, sessions: null, token: null, error: '', busy: false },
 };
@@ -122,6 +123,7 @@ function render() {
     if (el) { el.focus(); if (sel && el.setSelectionRange) { try { el.setSelectionRange(sel[0], sel[1]); } catch (e) { /* not a text field */ } } }
   }
   if (ui.route.name === 'log') renderMatches();
+  if (root.querySelector('.mms-chart[data-chart]')) attachHealthHover(root);
 }
 
 function view() {
@@ -272,7 +274,7 @@ function healthStrip() {
   const rows = healthRows();
   if (rows.length) {
     const f = findings(rows.slice().sort((a, b) => String(a.date).localeCompare(String(b.date))), todayIso()).slice(0, 3);
-    return `<section class="mms-card mms-mt"><h2 class="mms-h2">Health, last 30 days</h2><ul class="mms-findings">${f.map((x) => `<li class="${x.good === null ? '' : x.good ? 'is-good' : 'is-bad'}">${esc(x.text)}</li>`).join('')}</ul><p class="mms-small"><a href="#area-health">Open Health</a></p></section>`;
+    return `<section class="mms-card mms-mt"><h2 class="mms-h2">Health: what stands out</h2><ul class="mms-findings">${f.map((x) => `<li class="${x.good === null ? '' : x.good ? 'is-good' : 'is-bad'}">${esc(x.text)}</li>`).join('')}</ul><p class="mms-small"><a href="#area-health">Open Health</a></p></section>`;
   }
   const ms = D('metrics');
   if (!ms.length) return '';
@@ -336,7 +338,7 @@ function healthPage() {
   const goalsHtml = ms.length ? `<section class="mms-mt"><h2 class="mms-h2">Health milestones in the 2027 plan</h2><div class="mms-ms-list">${ms.map(milestoneCard).join('')}</div></section>` : '';
   const legacy = D('metrics').filter((m) => (m.areaId || 'health') === 'health');
   const legacyHtml = legacy.length && !healthRows().length ? `<section class="mms-card mms-mb"><h2 class="mms-h2">Weekly snapshots recorded so far</h2>${metricsBlock(legacy)}</section>` : '';
-  return healthView({ rows: healthRows(), today: todayIso(), range: ui.healthRange, goalsHtml, legacyHtml });
+  return healthView({ rows: healthRows(), today: todayIso(), range: ui.healthRange, metric: ui.healthMetric, goalsHtml, legacyHtml });
 }
 function milestonesView(key) {
   if (key === 'health') return healthPage();
@@ -750,6 +752,7 @@ async function onAct(el) {
     case 'f-status': filtersFor(el.dataset.key).status = el.dataset.v; return render();
     case 'f-clear': ui.filters[el.dataset.key] = null; return render();
     case 'h-range': ui.healthRange = Number(el.dataset.v) || 365; return render();
+    case 'h-metric': { ui.healthMetric = el.dataset.v || ''; render(); if (el.classList.contains('mms-cmp')) { const c = document.getElementById('h-chart'); if (c) c.scrollIntoView({ behavior: 'smooth', block: 'start' }); } return undefined; }
     case 'filter-attention': filtersFor('all').status = 'attention'; return undefined;
     case 'ctr': {
       if (!m || !m.counter) return undefined;
