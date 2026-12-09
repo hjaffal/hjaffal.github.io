@@ -418,10 +418,10 @@ function dataTable(rows, today) {
   return `<details class="mms-mb"><summary class="mms-small">Show the figures as a table, month by month</summary><div class="mms-table-wrap"><table class="mms-table"><thead><tr><th>Month</th>${fields.map((k) => `<th>${esc(fieldInfo(k).label)}<br><span class="mms-small mms-muted">${esc(WEEKLY_TOTAL.has(k) ? 'km in the month' : fieldInfo(k).agg === 'sum' ? `${fieldInfo(k).unit} a day` : fieldInfo(k).unit)}</span></th>`).join('')}</tr></thead><tbody>${ms.map((m) => `<tr><td>${esc(monthShortYear(m.month))}</td>${fields.map((k) => { const s = stat(rows, k, m.from, m.to); return `<td class="mms-num">${esc(fmtNum(WEEKLY_TOTAL.has(k) ? s.sum : s.avg, k))}</td>`; }).join('')}</tr>`).join('')}</tbody></table></div></details>`;
 }
 
-export function healthView({ rows, today: todayIn, range = 365, metric = '', goalsHtml = '', legacyHtml = '' }) {
+export function healthView({ rows, today: todayIn, range = 365, metric = '', goalsHtml = '' }) {
   const data = rows.filter((r) => /^\d{4}-\d{2}-\d{2}$/.test(r.date || '')).sort((a, b) => a.date.localeCompare(b.date));
   if (!data.length) {
-    return `<div class="mms-hero"><h1 class="mms-h1">Health</h1></div><section class="mms-card mms-mb"><p>No daily health data yet. Figures arrive from Apple Health through healthmcp; this page turns them into a story. Nothing is entered here by hand.</p></section>${legacyHtml}${goalsHtml}`;
+    return `<div class="mms-hero"><h1 class="mms-h1">Health</h1></div><section class="mms-card mms-mb"><p>No daily health data yet. Figures arrive from Apple Health through healthmcp; this page turns them into a story. Nothing is entered here by hand.</p></section>${goalsHtml}`;
   }
   const lastDate = data[data.length - 1].date;
   const today = lastDate < todayIn ? lastDate : todayIn;

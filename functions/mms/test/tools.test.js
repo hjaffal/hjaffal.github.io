@@ -139,14 +139,11 @@ describe("tools: scopes and safety", () => {
   test("no tool deletes", () => {
     expect(TOOLS.map((t) => t.name).some((n) => /delete|remove/.test(n))).toBe(false);
   });
-  test("record_metric replaces the same metric and period", async () => {
+  test("there is no tool to record health figures by hand", async () => {
     const repo = seed();
-    await callTool(repo, { source: "agent:health", scopes: ["health"] }, "record_metric", { metric: "weight_kg", value: 84.1, unit: "kg", period: "2027-W02" });
-    const r = await callTool(repo, { source: "agent:health", scopes: ["health"] }, "record_metric", { metric: "weight_kg", value: 83.9, unit: "kg", period: "2027-W02" });
-    expect(r.result).toBe("replaced");
-    expect((await repo.list("metrics")).length).toBe(1);
-    await expect(callTool(repo, claude, "record_metric", { metric: "x", value: 1, period: "January" })).rejects.toThrow(/period/);
+    await expect(callTool(repo, claude, "record_metric", { metric: "weight_kg", value: 84, period: "2027-W02" })).rejects.toThrow();
   });
+
   test("bad input gives a readable error", async () => {
     const repo = seed();
     await expect(callTool(repo, claude, "log_conversation", { contact_ids: ["nope"], type: "meeting", summary: "x" })).rejects.toThrow(/No contact/);

@@ -21,7 +21,7 @@ End with a list of what you added.
 ```
 
 Everything it writes shows on MMS Home under "New from Claude and agents", with Undo.
-Scope `email` cannot change milestones, leads or metrics.
+Scope `email` cannot change milestones, leads or health figures. Health figures come only from Apple Health through `record_health_days`; there is no tool or form to enter them by hand.
 
 ## Health data (healthmcp)
 

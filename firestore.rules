@@ -37,7 +37,9 @@ service cloud.firestore {
         'agents', 'settings', 'health_daily'];
       allow create, update, delete: if isOwner() && coll in [
         'goals', 'milestones', 'orgs', 'contacts', 'leads',
-        'conversations', 'next_steps', 'links', 'metrics', 'settings'];
+        'conversations', 'next_steps', 'links', 'settings'];
+      // Health figures (health_daily, old metrics) come only from Apple Health
+      // through the mms function; the page cannot write them.
       // activity and status_updates are written only by the audit trigger;
       // agents (token hashes) only by the mms function.
     }

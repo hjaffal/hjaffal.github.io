@@ -13,7 +13,7 @@ import { healthView, findings, attachHealthHover } from './health.js';
 const CFG = window.MMS_CONFIG || {};
 const OWNER = 'jaftalks@gmail.com';
 const YEAR = 2027;
-const WRITABLE = ['goals', 'milestones', 'orgs', 'contacts', 'leads', 'conversations', 'next_steps', 'links', 'metrics', 'settings'];
+const WRITABLE = ['goals', 'milestones', 'orgs', 'contacts', 'leads', 'conversations', 'next_steps', 'links', 'settings'];
 const STAGE_NAMES = { new: 'New', contacted: 'Contacted', meeting: 'Meeting', proposal: 'Proposal', won: 'Won', lost: 'Lost' };
 
 const app = initializeApp({ apiKey: CFG.apiKey, authDomain: CFG.authDomain, projectId: CFG.projectId });
@@ -276,25 +276,9 @@ function healthStrip() {
     const f = findings(rows.slice().sort((a, b) => String(a.date).localeCompare(String(b.date))), todayIso()).slice(0, 3);
     return `<section class="mms-card mms-mt"><h2 class="mms-h2">Health: what stands out</h2><ul class="mms-findings">${f.map((x) => `<li class="${x.good === null ? '' : x.good ? 'is-good' : 'is-bad'}">${esc(x.text)}</li>`).join('')}</ul><p class="mms-small"><a href="#area-health">Open Health</a></p></section>`;
   }
-  const ms = D('metrics');
-  if (!ms.length) return '';
-  return `<section class="mms-card mms-mt"><h2 class="mms-h2">Health</h2>${metricsBlock(ms, 3)}<p class="mms-small"><a href="#area-health">Open Health</a></p></section>`;
+  return '';
 }
 
-// ---------- metrics (Health tab) ----------
-function metricsBlock(all, max = 99) {
-  const groups = {};
-  for (const m of all) (groups[m.metric] = groups[m.metric] || []).push(m);
-  const asOf = all.map((m) => m.dataAsOf || m.updatedAt || '').filter(Boolean).sort().pop();
-  const stale = !asOf || daysBetween(asOf, now()) > 7;
-  const cards = Object.entries(groups).slice(0, max).map(([name, rows]) => {
-    rows.sort((a, b) => String(a.period).localeCompare(String(b.period)));
-    const last = rows[rows.length - 1];
-    return `<div class="mms-metric"><div class="mms-small mms-muted">${esc(name.replace(/_/g, ' '))}</div><div class="mms-metric-v">${esc(last.value)} <span class="mms-small">${esc(last.unit || '')}</span></div>
-      <div class="mms-small mms-muted">${esc(last.period)}${last.note ? ' · ' + esc(last.note) : ''}</div>${sparkline(rows.slice(-12))}</div>`;
-  }).join('');
-  return `<p class="mms-small ${stale ? 'mms-warn' : 'mms-muted'}">Data as of ${asOf ? esc(fmtDate(asOf)) : 'unknown'}.${stale ? ' Older than 7 days: open the Health app on your phone to sync, then ask Claude for a health update.' : ''}</p><div class="mms-metrics">${cards}</div>`;
-}
 
 // ---------- goals and milestones ----------
 function filtersFor(key) {
@@ -336,9 +320,7 @@ function goalHeader(g, ms) {
 function healthPage() {
   const ms = milestonesSorted().filter((m) => m.areaId === 'health');
   const goalsHtml = ms.length ? `<section class="mms-mt"><h2 class="mms-h2">Health milestones in the 2027 plan</h2><div class="mms-ms-list">${ms.map(milestoneCard).join('')}</div></section>` : '';
-  const legacy = D('metrics').filter((m) => (m.areaId || 'health') === 'health');
-  const legacyHtml = legacy.length && !healthRows().length ? `<section class="mms-card mms-mb"><h2 class="mms-h2">Weekly snapshots recorded so far</h2>${metricsBlock(legacy)}</section>` : '';
-  return healthView({ rows: healthRows(), today: todayIso(), range: ui.healthRange, metric: ui.healthMetric, goalsHtml, legacyHtml });
+  return healthView({ rows: healthRows(), today: todayIso(), range: ui.healthRange, metric: ui.healthMetric, goalsHtml });
 }
 function milestonesView(key) {
   if (key === 'health') return healthPage();
@@ -355,7 +337,6 @@ function milestonesView(key) {
   const orphan = shown.filter((m) => !byId('goals', m.goalId));
   const extra = area ? areaExtras(area) : '';
   return `<div class="mms-hero"><h1 class="mms-h1">${esc(area ? area.name : 'All goals')}</h1></div>
-    ${area && area.slug === 'health' ? `<section class="mms-card mms-mb"><h2 class="mms-h2">Health data</h2>${D('metrics').length ? metricsBlock(D('metrics')) : '<p class="mms-muted">No health data yet. Ask Claude for a health update: it reads healthmcp and records the numbers here.</p>'}</section>` : ''}
     ${base.length ? filterBar(key, base.length, shown.length) : `<p class="mms-muted">No milestones here yet. ${D('goals').length ? '' : 'Import your plan in <a href="#settings">Settings</a>.'}</p>`}
     ${blocks}${orphan.length ? `<div class="mms-ms-list">${orphan.map(milestoneCard).join('')}</div>` : ''}${extra}`;
 }
@@ -715,7 +696,7 @@ function settingsView() {
     ${mcp ? `<p>Connector URL: <code id="mcp-url">${esc(mcp)}</code> <button type="button" class="mms-btn" data-act="copy" data-text="${esc(mcp)}">Copy</button></p>
     <p class="mms-small">claude.ai: Settings → Connectors → Add custom connector, paste the URL, then sign in with Google when asked. Claude Code: <code>claude mcp add --transport http mms ${esc(mcp)}</code></p>` : '<p class="mms-warn">The MMS server URL is not set yet (fn_mms in _data/firebase.yml). See docs/mms/DEPLOY.md.</p>'}
     <h3 class="mms-h3">Claude sessions</h3>${A.sessions ? (A.sessions.length ? `<ul class="mms-list">${A.sessions.map((s) => `<li>${esc(s.client)} <span class="mms-small mms-muted">since ${esc(fmtDate(s.createdAt))}, expires ${esc(fmtDate(s.expiresAt))}</span></li>`).join('')}</ul><button type="button" class="mms-btn" data-act="sessions-revoke">Sign out all Claude sessions</button>` : '<p class="mms-muted">No Claude sessions.</p>') : `<button type="button" class="mms-btn" data-act="sessions-load"${fn ? '' : ' disabled'}>Show sessions</button>`}</section>
-  <section class="mms-card mms-mb"><h2 class="mms-h2">Agent tokens</h2><p class="mms-small mms-muted">For agents that write to MMS without you, such as the email agent. Email scope can add people, conversations, next steps and links. Health scope can record metrics. All can do everything except delete.</p>
+  <section class="mms-card mms-mb"><h2 class="mms-h2">Agent tokens</h2><p class="mms-small mms-muted">For agents that write to MMS without you, such as the email agent. Email scope can add people, conversations, next steps and links. Health scope can store daily Apple Health figures. All can do everything except delete.</p>
     ${A.token ? `<div class="mms-flash"><b>Copy this token now. It is shown only once.</b><br><code class="mms-token">${esc(A.token.token)}</code> <button type="button" class="mms-btn" data-act="copy" data-text="${esc(A.token.token)}">Copy</button></div>` : ''}
     ${A.agents ? (A.agents.length ? `<table class="mms-table"><thead><tr><th>Agent</th><th>Scopes</th><th>Created</th><th>Last used</th><th></th></tr></thead><tbody>${A.agents.map((g) => `<tr><td>${esc(g.name)}</td><td>${esc((g.scopes || []).join(', '))}</td><td>${esc(fmtDate(g.createdAt))}</td><td>${esc(fmtDate(g.lastUsedAt))}</td><td>${g.revoked ? 'revoked' : `<button type="button" class="mms-link-btn" data-act="agent-revoke" data-id="${esc(g.id)}">Revoke</button>`}</td></tr>`).join('')}</tbody></table>` : '<p class="mms-muted">No agents yet.</p>') : `<button type="button" class="mms-btn" data-act="agents-load"${fn ? '' : ' disabled'}>Show agents</button>`}
     <form class="mms-inline mms-mt" data-form="agent-new"><input name="name" id="agent-name" placeholder="Agent name, e.g. email-agent" aria-label="Agent name" required><select name="scope" aria-label="Scope"><option value="email">email</option><option value="health">health</option><option value="all">all</option></select><button class="mms-btn"${fn ? '' : ' disabled'}>Create token</button></form>

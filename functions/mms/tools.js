@@ -10,8 +10,8 @@ const SCOPES = {
   all: null,
   // The email agent captures people and conversations, nothing about goals or leads.
   email: ["search", "get_record", "upsert_contact", "upsert_organization", "log_conversation", "add_next_step", "complete_next_step", "list_due", "add_link"],
-  // The health agent records metrics and reads goals.
-  health: ["record_health_days", "health_status", "record_metric", "list_goals", "search", "get_record"],
+  // The health agent stores daily Apple Health figures and reads goals. Nothing else writes health data.
+  health: ["record_health_days", "health_status", "list_goals", "search", "get_record"],
 };
 
 class ToolError extends Error {}
@@ -390,24 +390,6 @@ const TOOLS = [
       const data = stamp(ctx, { title: a.title || url, url, kind, parent: { type: a.parent_type, id: parent.id } }, true);
       const id = await repo.create("links", data);
       return { result: "created", link: brief("link", { ...data, id }) };
-    },
-  },
-  {
-    name: "record_metric",
-    description: "Record a health or family metric snapshot, e.g. weight_kg 82.4 for 2027-W03, steps_avg 9400, run_km 22, sleep_h 6.8. One value per metric and period: recording again replaces it.",
-    inputSchema: { type: "object", properties: { metric: str("Metric name, snake_case, e.g. weight_kg, steps_avg, run_km, sleep_h"), value: { type: "number", description: "Value" }, unit: str("Unit, e.g. kg, steps, km, h"), period: str("Period: a week like 2027-W03, a month like 2027-01, or a date"), area: AREA_PROP, data_as_of: str("When the source data was last synced (ISO date-time), if known"), note: str("Optional note") }, required: ["metric", "value", "period"] },
-    async run(repo, ctx, a) {
-      const metric = need(a.metric, "metric").toLowerCase().replace(/[^a-z0-9_]/g, "_");
-      const value = Number(a.value);
-      if (!Number.isFinite(value)) throw new ToolError("value must be a number");
-      const period = need(a.period, "period");
-      if (!/^\d{4}-(W\d{2}|\d{2})(-\d{2})?$/.test(period)) throw new ToolError("period must look like 2027-W03, 2027-01 or 2027-01-15");
-      const area = a.area ? oneOf(a.area, M.AREA_SLUGS, "area") : "health";
-      const id = `${metric}__${period}`;
-      const existing = await repo.get("metrics", id);
-      const data = stamp(ctx, { metric, value, unit: a.unit || "", period, areaId: area, dataAsOf: a.data_as_of || "", note: a.note || "", createdAt: existing ? existing.createdAt : nowIso(), archived: false }, false);
-      await repo.set("metrics", id, data);
-      return { result: existing ? "replaced" : "created", metric: brief("metric", { ...data, id }) };
     },
   },
   {
