@@ -22,7 +22,7 @@ faq:
   - q: "Who should hold the authority to stop an AI pilot?"
     a: "The person who owns the business result the pilot is meant to change, not the team building it. That sponsor should not need a committee to stop. Builders should report against the agreed gate, and the sponsor should decide, with the decision and its reason recorded for the next investment review."
 author: Hasan Jaffal
-last-updated: 2026-12-08
+last-updated: 2026-12-09
 ---
 
 ## Why is the size of the budget the wrong question?
@@ -32,8 +32,6 @@ Investment committees reviewing an AI pilot usually debate how much to approve. 
 The way a pilot is funded decides how it ends. A pilot approved as one sum is reviewed when the sum is spent, and by then the team, the vendor and the sponsor have all invested reputation in a positive result. A pilot funded in stages is reviewed at every stage, while stopping is still cheap.
 
 The scale of the problem is not small. Gartner predicted in July 2024 that [at least 30% of generative AI projects would be abandoned after proof of concept by the end of 2025](https://www.gartner.com/en/newsroom/press-releases/2024-07-29-gartner-predicts-30-percent-of-generative-ai-projects-will-be-abandoned-after-proof-of-concept-by-end-of-2025), citing poor data quality, inadequate risk controls, escalating costs or unclear business value. Abandonment is not the failure. The failure is reaching it late, after the full budget has gone.
-
-[HASAN: a pattern you have seen in how AI pilots are funded and reviewed, for example how often the stop decision comes only when the budget is spent]
 
 ## What does AI change about funding a pilot, and what does it not?
 

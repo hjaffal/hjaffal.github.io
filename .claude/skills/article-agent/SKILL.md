@@ -67,3 +67,6 @@ Body, plain text:
 7. The full article markdown below a line of dashes.
 
 If anything failed (no push access, Gmail not reachable, build failure), still try to email the failure; if Gmail itself fails, leave the draft committed and end with a summary of the failure.
+
+## Approval outside email
+Email replies do not always reach the connected Gmail (Dec 9 2026: a "publish" reply never arrived). Hasan can also approve in the Website project by saying "publish <title or slug>", with optional `HASAN 1: ...` lines. Any Claude session that gets that message publishes at once, without waiting for a scheduled run: run Step 1's publish steps for that draft (fill or remove placeholders, move to `_posts/` dated today, set `last-updated`), rerun article-reviewer, build, push to master, and send the "[Published]" email. A scheduled run that finds a draft already in `_posts/` skips it.
