@@ -1,4 +1,4 @@
-{% if site.gtag %}
+{% if site.gtag and jekyll.environment == "production" %}
 {% unless page.exclude_analytics %}
 <!-- Global site tag (gtag.js) - Google Analytics -->
 <script>

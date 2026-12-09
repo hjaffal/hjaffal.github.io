@@ -79,9 +79,9 @@ Project Management Institute, Lebanon Chapter
 
 ## Education
 
-**Bachelor of Science in Computer Science**
+**Maîtrise ès Sciences in Applied Mathematics, Computer Science option**
 
-Lebanese University · 2006
+Lebanese University · Four-year degree · 2006
 
 ## Languages
 
