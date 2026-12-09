@@ -11,7 +11,7 @@ const SCOPES = {
   // The email agent captures people and conversations, nothing about goals or leads.
   email: ["search", "get_record", "upsert_contact", "upsert_organization", "log_conversation", "add_next_step", "complete_next_step", "list_due", "add_link"],
   // The health agent records metrics and reads goals.
-  health: ["record_metric", "list_goals", "search", "get_record"],
+  health: ["record_health_days", "health_status", "record_metric", "list_goals", "search", "get_record"],
 };
 
 class ToolError extends Error {}
@@ -408,6 +408,44 @@ const TOOLS = [
       const data = stamp(ctx, { metric, value, unit: a.unit || "", period, areaId: area, dataAsOf: a.data_as_of || "", note: a.note || "", createdAt: existing ? existing.createdAt : nowIso(), archived: false }, false);
       await repo.set("metrics", id, data);
       return { result: existing ? "replaced" : "created", metric: brief("metric", { ...data, id }) };
+    },
+  },
+  {
+    name: "record_health_days",
+    description: "Store daily Apple Health figures in MMS, one entry per day (up to 120 days per call; recording a day again overwrites the figures you send and keeps the others). Use the standard names where they fit: " + M.HEALTH_FIELDS.map((f) => `${f.key} (${f.unit})`).join(", ") + ". Any other numeric snake_case name is kept too. Send totals for the day (steps, distance, energy, minutes) and the day's value for rates (resting_hr, hrv_ms) and body measures. sleep_h is the night that ended that morning.",
+    inputSchema: { type: "object", properties: {
+      days: arr({ type: "object", properties: { date: str("YYYY-MM-DD"), values: { type: "object", description: "Metric name to number, e.g. {\"steps\": 9400, \"sleep_h\": 6.9}", additionalProperties: { type: "number" } } }, required: ["date", "values"] }, "Days to store"),
+      data_as_of: str("When healthmcp last synced from the phone (ISO date-time), if known"),
+      source: str("Where the figures come from, default 'apple-health'"),
+    }, required: ["days"] },
+    async run(repo, ctx, a) {
+      const days = need(a.days, "days");
+      if (!Array.isArray(days) || !days.length) throw new ToolError("days needs at least one day");
+      if (days.length > 120) throw new ToolError("At most 120 days per call; send the rest in another call");
+      const out = { created: 0, updated: 0, skipped: [] };
+      for (const d of days) {
+        if (!d || !isDate(d.date)) { out.skipped.push({ date: d && d.date, reason: "date must be YYYY-MM-DD" }); continue; }
+        const values = M.cleanHealthValues(d.values);
+        if (!Object.keys(values).length) { out.skipped.push({ date: d.date, reason: "no numeric values" }); continue; }
+        const existing = await repo.get("health_daily", d.date);
+        const data = { date: d.date, ...(existing || {}), ...values, origin: a.source || (existing && existing.origin) || "apple-health", dataAsOf: a.data_as_of || (existing && existing.dataAsOf) || "", updatedAt: nowIso(), _source: ctx.source };
+        delete data.id;
+        if (!existing) data.createdAt = data.updatedAt;
+        await repo.set("health_daily", d.date, data);
+        existing ? out.updated++ : out.created++;
+      }
+      return { result: "stored", ...out };
+    },
+  },
+  {
+    name: "health_status",
+    description: "What health data MMS already has: first and last day stored, number of days, the fields present and when the phone last synced. Call it before a sync to know which days to send.",
+    inputSchema: { type: "object", properties: {} },
+    async run(repo) {
+      const rows = (await repo.list("health_daily")).sort((x, y) => String(x.date).localeCompare(String(y.date)));
+      const fields = new Set();
+      for (const r of rows) for (const k of Object.keys(r)) if (typeof r[k] === "number") fields.add(k);
+      return { days: rows.length, first: rows[0] ? rows[0].date : null, last: rows.length ? rows[rows.length - 1].date : null, fields: [...fields].sort(), data_as_of: rows.map((r) => r.dataAsOf || "").sort().pop() || null };
     },
   },
   {

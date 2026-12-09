@@ -4,7 +4,7 @@
 
 import { getFirestore, collection, doc, onSnapshot, setDoc, updateDoc, query, orderBy, limit } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 
-export const COLLECTIONS = ['goals', 'milestones', 'status_updates', 'orgs', 'contacts', 'leads', 'conversations', 'next_steps', 'links', 'metrics', 'activity', 'agents', 'settings'];
+export const COLLECTIONS = ['goals', 'milestones', 'status_updates', 'orgs', 'contacts', 'leads', 'conversations', 'next_steps', 'links', 'metrics', 'activity', 'agents', 'settings', 'health_daily'];
 const ACTIVITY_LIMIT = 400;
 
 export function nowIso() { return new Date().toISOString(); }
@@ -29,7 +29,7 @@ export function createStore(app, onChange, onError) {
       data[c] = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
       loaded.add(c);
       changed();
-    }, (err) => onError && onError(c, err)));
+    }, (err) => { loaded.add(c); changed(); if (onError) onError(c, err); }));
   }
 
   function stampNew(d) { const t = nowIso(); return { archived: false, ...d, createdAt: t, updatedAt: t, _source: 'ui' }; }

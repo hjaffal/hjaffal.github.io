@@ -153,3 +153,21 @@ describe("tools: scopes and safety", () => {
     await expect(callTool(repo, claude, "upsert_lead", { title: "X", venture: "moon" })).rejects.toThrow(/venture must be one of/);
   });
 });
+
+describe("tools: daily health data", () => {
+  it("stores days, merges re-sent days, cleans names, and reports status", async () => {
+    const repo = memoryRepo({});
+    const ctx = { source: "agent:health", scopes: ["health"] };
+    const r1 = await callTool(repo, ctx, "record_health_days", { days: [{ date: "2026-12-01", values: { steps: 9400, sleep_h: 6.84, "Resting HR": 58 } }, { date: "bad", values: { steps: 1 } }], data_as_of: "2026-12-09T07:00:00Z" });
+    expect(r1).toMatchObject({ created: 1, updated: 0 });
+    expect(r1.skipped).toHaveLength(1);
+    const r2 = await callTool(repo, ctx, "record_health_days", { days: [{ date: "2026-12-01", values: { weight_kg: 83.4, steps: 9500 } }] });
+    expect(r2).toMatchObject({ created: 0, updated: 1 });
+    const d = await repo.get("health_daily", "2026-12-01");
+    expect(d).toMatchObject({ steps: 9500, sleep_h: 6.84, resting_hr: 58, weight_kg: 83.4, dataAsOf: "2026-12-09T07:00:00Z" });
+    const s = await callTool(repo, ctx, "health_status", {});
+    expect(s).toMatchObject({ days: 1, first: "2026-12-01", last: "2026-12-01" });
+    expect(s.fields).toEqual(expect.arrayContaining(["steps", "weight_kg", "resting_hr"]));
+    await expect(callTool(repo, { source: "agent:mail", scopes: ["email"] }, "record_health_days", { days: [] })).rejects.toThrow();
+  });
+});

@@ -8,6 +8,7 @@ import * as M from './model.js';
 import { createStore, todayIso, nowIso } from './store.js';
 import { esc, fmtDate, fmtTime, daysBetween, areaName, sourceGroup, sourceLabel, typeOf, hrefOf, statusClass, bar, sparkline, LOGO } from './ui.js';
 import { buildImport, DEFAULT_HEALTH_CODES } from './import.js';
+import { healthView, findings } from './health.js';
 
 const CFG = window.MMS_CONFIG || {};
 const OWNER = 'jaftalks@gmail.com';
@@ -32,6 +33,7 @@ const ui = {
   errors: {},
   undone: new Set(),
   importPreview: null,
+  healthRange: 365,
   importText: { plan: '', progress: '', health: DEFAULT_HEALTH_CODES.join(', ') },
   admin: { agents: null, sessions: null, token: null, error: '', busy: false },
 };
@@ -255,7 +257,13 @@ function agentFeed() {
   const items = store.data.activity.filter((a) => ['agent', 'claude'].includes(sourceGroup(a.source)) && a.time >= since).slice(0, 10);
   return items.length ? `<ul class="mms-list">${items.map((a) => activityRow(a)).join('')}</ul><p class="mms-small"><a href="#activity">All activity</a></p>` : '<p class="mms-muted">Nothing new from Claude or agents.</p>';
 }
+function healthRows() { return store.data.health_daily || []; }
 function healthStrip() {
+  const rows = healthRows();
+  if (rows.length) {
+    const f = findings(rows.slice().sort((a, b) => String(a.date).localeCompare(String(b.date))), todayIso()).slice(0, 3);
+    return `<section class="mms-card mms-mt"><h2 class="mms-h2">Health, last 30 days</h2><ul class="mms-findings">${f.map((x) => `<li class="${x.good === null ? '' : x.good ? 'is-good' : 'is-bad'}">${esc(x.text)}</li>`).join('')}</ul><p class="mms-small"><a href="#area-health">Open Health</a></p></section>`;
+  }
   const ms = D('metrics');
   if (!ms.length) return '';
   return `<section class="mms-card mms-mt"><h2 class="mms-h2">Health</h2>${metricsBlock(ms, 3)}<p class="mms-small"><a href="#area-health">Open Health</a></p></section>`;
@@ -313,7 +321,15 @@ function goalHeader(g, ms) {
     <dl class="mms-goal-meta">${g.minimum ? `<div><dt>Minimum</dt><dd>${esc(g.minimum)}</dd></div>` : ''}${g.stretch ? `<div><dt>Stretch</dt><dd>${esc(g.stretch)}</dd></div>` : ''}</dl>
     <div class="mms-goal-prog">${bar(p)}<span class="mms-num">${p}%</span></div></section>`;
 }
+function healthPage() {
+  const ms = milestonesSorted().filter((m) => m.areaId === 'health');
+  const goalsHtml = ms.length ? `<section class="mms-mt"><h2 class="mms-h2">Health milestones in the 2027 plan</h2><div class="mms-ms-list">${ms.map(milestoneCard).join('')}</div></section>` : '';
+  const legacy = D('metrics').filter((m) => (m.areaId || 'health') === 'health');
+  const legacyHtml = legacy.length && !healthRows().length ? `<section class="mms-card mms-mb"><h2 class="mms-h2">Weekly snapshots recorded so far</h2>${metricsBlock(legacy)}</section>` : '';
+  return healthView({ rows: healthRows(), today: todayIso(), range: ui.healthRange, goalsHtml, legacyHtml });
+}
 function milestonesView(key) {
+  if (key === 'health') return healthPage();
   const area = key === 'all' ? null : M.AREAS.find((a) => a.slug === key);
   const base = milestonesSorted().filter((m) => !area || m.areaId === area.slug);
   const f = filtersFor(key);
@@ -723,6 +739,7 @@ async function onAct(el) {
     case 'toggle': ui.open.has(id) ? ui.open.delete(id) : ui.open.add(id); return render();
     case 'f-status': filtersFor(el.dataset.key).status = el.dataset.v; return render();
     case 'f-clear': ui.filters[el.dataset.key] = null; return render();
+    case 'h-range': ui.healthRange = Number(el.dataset.v) || 365; return render();
     case 'filter-attention': filtersFor('all').status = 'attention'; return undefined;
     case 'ctr': {
       if (!m || !m.counter) return undefined;

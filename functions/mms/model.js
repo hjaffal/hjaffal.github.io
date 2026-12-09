@@ -25,6 +25,38 @@ const TYPE_TO_COLLECTION = {
 };
 const SITE_URL = "https://hasanjaffal.com/MMS/";
 
+// Daily health figures (collection health_daily, one document per date). Other numeric
+// snake_case names are kept as well, so new kinds of data need no schema change.
+// better: which direction is good (up, down, or "" when neither).
+const HEALTH_FIELDS = [
+  { key: "steps", label: "Steps", unit: "steps", agg: "sum", better: "up", group: "activity" },
+  { key: "distance_km", label: "Walking and running distance", unit: "km", agg: "sum", better: "up", group: "activity" },
+  { key: "active_kcal", label: "Active energy", unit: "kcal", agg: "sum", better: "up", group: "activity" },
+  { key: "exercise_min", label: "Exercise", unit: "min", agg: "sum", better: "up", group: "activity" },
+  { key: "run_km", label: "Running", unit: "km", agg: "sum", better: "up", group: "training" },
+  { key: "run_min", label: "Running time", unit: "min", agg: "sum", better: "up", group: "training" },
+  { key: "workout_min", label: "Workouts", unit: "min", agg: "sum", better: "up", group: "training" },
+  { key: "sleep_h", label: "Sleep", unit: "h", agg: "avg", better: "up", group: "sleep", target: 7 },
+  { key: "sleep_deep_h", label: "Deep sleep", unit: "h", agg: "avg", better: "up", group: "sleep" },
+  { key: "sleep_rem_h", label: "REM sleep", unit: "h", agg: "avg", better: "up", group: "sleep" },
+  { key: "resting_hr", label: "Resting heart rate", unit: "bpm", agg: "avg", better: "down", group: "heart" },
+  { key: "hrv_ms", label: "Heart rate variability", unit: "ms", agg: "avg", better: "up", group: "heart" },
+  { key: "vo2max", label: "Cardio fitness (VO2 max)", unit: "ml/kg/min", agg: "avg", better: "up", group: "heart" },
+  { key: "weight_kg", label: "Weight", unit: "kg", agg: "avg", better: "down", group: "body" },
+  { key: "body_fat_pct", label: "Body fat", unit: "%", agg: "avg", better: "down", group: "body" },
+];
+const HEALTH_RESERVED = ["date", "createdAt", "updatedAt", "dataAsOf", "origin", "_source", "archived"];
+function cleanHealthValues(values) {
+  const out = {};
+  for (const [k0, v] of Object.entries(values || {})) {
+    const k = String(k0).toLowerCase().replace(/[^a-z0-9_]/g, "_");
+    const n = Number(v);
+    if (!/^[a-z][a-z0-9_]{0,40}$/.test(k) || HEALTH_RESERVED.includes(k) || v === null || v === "" || !Number.isFinite(n)) continue;
+    out[k] = Math.round(n * 100) / 100;
+  }
+  return out;
+}
+
 function clean(s) {
   return typeof s === "string" ? s.trim() : "";
 }
@@ -195,7 +227,7 @@ function labelOf(type, r) {
 
 module.exports = {
   AREAS, AREA_SLUGS, STATUSES, TAGS, LEAD_STAGES, CONVERSATION_TYPES, ORG_TYPES, LINK_KINDS,
-  RECORD_TYPES, TYPE_TO_COLLECTION, SITE_URL, PUBLIC_EMAIL_DOMAINS,
+  RECORD_TYPES, TYPE_TO_COLLECTION, SITE_URL, PUBLIC_EMAIL_DOMAINS, HEALTH_FIELDS, cleanHealthValues,
   normalizeEmail, normalizePhone, normalizeName, domainOf,
   matchContact, matchOrg, milestoneProgress, goalProgress,
   quarterEnd, whenToQuarter, currentQuarter, isOverdue, needsAttention, recordUrl, labelOf,

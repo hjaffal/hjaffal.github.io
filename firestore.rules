@@ -34,7 +34,7 @@ service cloud.firestore {
       allow read: if isOwner() && coll in [
         'goals', 'milestones', 'status_updates', 'orgs', 'contacts', 'leads',
         'conversations', 'next_steps', 'links', 'metrics', 'activity',
-        'agents', 'settings'];
+        'agents', 'settings', 'health_daily'];
       allow create, update, delete: if isOwner() && coll in [
         'goals', 'milestones', 'orgs', 'contacts', 'leads',
         'conversations', 'next_steps', 'links', 'metrics', 'settings'];

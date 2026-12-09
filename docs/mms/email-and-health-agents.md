@@ -23,12 +23,15 @@ End with a list of what you added.
 Everything it writes shows on MMS Home under "New from Claude and agents", with Undo.
 Scope `email` cannot change milestones, leads or metrics.
 
-## Health updates (healthmcp)
+## Health data (healthmcp)
 
-healthmcp only has fresh data after you open the Health sync app on your iPhone. The existing `health-update` skill already pulls new data and asks you about each goal.
-Add one step at its end: for each weekly figure it computed, call MMS `record_metric`, for example
-`record_metric(metric="run_km", value=22, unit="km", period="2027-W03", data_as_of="<last sync time>")`.
-The Health tab then shows trends, and a red "data as of" warning when the last sync is older than 7 days.
+The Health tab is an analysis page: it reads daily figures from `mms/data/health_daily` (one document per date, id `YYYY-MM-DD`). Nothing is entered by hand.
+
+- healthmcp runs on the Mac, so the sync runs there (Claude Code or a Claude chat with healthmcp and the MMS connector).
+- Call `health_status` first to see the last stored day, then `record_health_days` with up to 120 days per call: `{ "days": [{ "date": "2026-12-08", "values": { "steps": 9412, "sleep_h": 6.8, "resting_hr": 58 } }], "data_as_of": "<last phone sync>" }`.
+- Standard names: steps, distance_km, active_kcal, exercise_min, run_km, run_min, workout_min, sleep_h, sleep_deep_h, sleep_rem_h, resting_hr, hrv_ms, vo2max, weight_kg, body_fat_pct. Any other numeric snake_case name is kept and charted too.
+- Daily totals for counts and minutes; the day's value for rates and body measures; sleep_h is the night that ended that morning. Re-sending a day overwrites only the figures sent.
+- Health writes are not added to Activity (a year would be 365 entries).
 
 ## Switch-over (task T15, not done yet on purpose)
 

@@ -4,7 +4,7 @@
 // - a new conversation sets each contact's lastContactedAt and, with countsFor,
 //   adds 1 to that milestone's counter.
 
-const SKIP = new Set(["activity", "agents", "settings", "status_updates"]);
+const SKIP = new Set(["activity", "agents", "settings", "status_updates", "health_daily"]);
 
 function diffAction(before, after) {
   if (!before && after) return "create";

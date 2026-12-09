@@ -181,3 +181,15 @@ code { background: var(--mist); padding: 1px 5px; border-radius: 3px; font-size:
 
 .mms-auth { max-width: 420px; margin: 12vh auto; padding: 32px; border: 1px solid var(--rule); border-radius: 8px; text-align: center; display: grid; gap: 12px; justify-items: center; }
 .mms-auth svg { width: 48px; height: 48px; }
+
+/* Health analytics */
+.mms-good { color: var(--v); font-weight: 600; }
+.mms-hkpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; }
+.mms-kpi { border: 1px solid var(--rule); border-radius: 6px; padding: 14px; display: grid; gap: 2px; }
+.mms-kpi-v { font: 700 28px/1.1 'Space Grotesk', Arial, sans-serif; }
+.mms-hcharts { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 460px), 1fr)); gap: 12px; }
+.mms-hchart { display: block; width: 100%; height: auto; margin: 8px 0; }
+.mms-findings { margin: 8px 0 0; padding-left: 18px; }
+.mms-findings li { margin: 4px 0; }
+.mms-findings li.is-good::marker { color: var(--v); }
+.mms-findings li.is-bad::marker { color: var(--coral); }
