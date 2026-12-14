@@ -24,14 +24,12 @@ faq:
   - q: "What costs do AI business cases tend to leave out?"
     a: "Usually the running costs that grow with use: model and computing charges, monitoring, data upkeep, review of outputs and the time of the people who own the change. Capgemini Research Institute found in 2026 that six in ten large organisations lacked a complete view of their AI costs."
 author: Hasan Jaffal
-last-updated: 2026-12-10
+last-updated: 2026-12-14
 ---
 
 ## Why is the size of next year's AI budget the wrong first question?
 
 December is when budget committees approve next year's AI spending, and the debate is usually about the total. It is a fair question, and it misses a larger one: which of the savings in the business cases will actually leave the cost base, and who has agreed to take them out?
-
-[HASAN 1: a pattern you have seen in budget rounds, for example how promised AI savings were counted, and what happened to them a year later]
 
 The evidence suggests that many organisations are budgeting on savings they cannot yet show. Deloitte's European CFO Survey of autumn 2026, which asked 1,170 chief financial officers in 12 countries, found that [half could not yet demonstrate AI's impact in finance to their boards](https://www.deloitte.com/emea/en/our-thinking/european-cfo-survey-autumn-2026.html), and 41% had no formal framework for judging the return. Asked which outcomes they had already demonstrated, only 13% of the CFOs in Deloitte's autumn 2026 survey named lower finance operating costs. In my judgement, that is also the saving finance business cases most often promise.
 
