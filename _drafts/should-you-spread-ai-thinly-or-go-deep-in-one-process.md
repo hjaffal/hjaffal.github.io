@@ -83,7 +83,7 @@ Write the stop rule before the redesign starts, and fund it in stages so that st
 
 ## What does going deep cost, and what is the simpler alternative?
 
-Depth costs more than breadth, and the model is rarely the largest part. Expect to spend on joining data from several systems, on expert time to check the output, on controls for the cases that matter most and on the change in people's work. In regulated sectors, I would expect a process that affects customers to draw more supervisory scrutiny than a drafting tool, and the plan should allow time for it.
+Depth costs more than breadth, and I would not expect the model to be the largest part. Expect to spend on joining data from several systems, on expert time to check the output, on controls for the cases that matter most and on the change in people's work. In regulated sectors, I would expect a process that affects customers to draw more supervisory scrutiny than a drafting tool, and the plan should allow time for it.
 
 The simpler alternative is to keep broad access and stop there. That is a reasonable choice when no process passes the five tests, or when no leader is ready to own a redesign. It keeps costs low and builds familiarity. It should then be described honestly: as a capability the organisation is building, not as the place where AI is already creating value.
 
