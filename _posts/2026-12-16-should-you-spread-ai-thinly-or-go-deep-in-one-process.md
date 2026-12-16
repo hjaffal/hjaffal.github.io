@@ -24,14 +24,12 @@ faq:
   - q: "How do you measure the value of deep AI use in one process?"
     a: "Compare the process before and after the change, or against a similar unit that did not change, on the measure it is run by: cost per case, time to complete, error rate or a customer outcome. Usage figures and hours reported as saved show activity, not value, and should not be presented as the result."
 author: Hasan Jaffal
-last-updated: 2026-12-14
+last-updated: 2026-12-16
 ---
 
 ## Why is "how many of our people use AI?" the wrong measure of opportunity?
 
 Many leadership teams now track how widely AI is used: licences issued, people trained, prompts sent each week. The question behind those figures is how to get more people using it. It is a fair question, and it misses a larger one: which single process, rebuilt around AI from end to end, would change what the business can deliver?
-
-[HASAN 1: a pattern you have seen in how organisations measure AI progress, for example usage dashboards presented as results]
 
 The evidence suggests that breadth and depth have come apart. In a June 2026 blog on its survey of more than 5,000 euro area firms, the [European Central Bank (ECB)](https://www.ecb.europa.eu/press/blog/date/2026/html/ecb.blog20260624~44f70da110.en.html) found that more than 70% used AI by late 2025, but only 7% made significant use of it. The ECB authors add that firms applying AI to core processes tend to generate more value than those that keep it to peripheral or routine tasks.
 
