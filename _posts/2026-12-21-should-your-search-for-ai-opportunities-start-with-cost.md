@@ -22,7 +22,7 @@ faq:
   - q: "Are revenue AI opportunities harder to prove than cost savings?"
     a: "Usually, because a saving shows up in a budget line the finance team already tracks. A revenue effect has to be separated from price, season and marketing, which needs a comparison group and more time. That is a reason to design the test carefully, not a reason to leave revenue out of the search."
 author: Hasan Jaffal
-last-updated: 2026-12-09
+last-updated: 2026-12-21
 ---
 
 ## Why do most AI opportunity searches start with cost?
@@ -32,8 +32,6 @@ Most searches for AI opportunities start in the cost base. The question executiv
 The European numbers show how strong the pull towards cost has become. In the [European Investment Bank (EIB) Group Investment Survey 2026](https://www.eib.org/en/publications/20260192-econ-eibis-2026-eu), published in November 2026, two thirds of EU firms said they use generative AI. Among those users, 69% named cost reduction and operational efficiency as the greatest expected benefit, against 11% for sales and revenue growth, as [Euronews reported in December 2026](https://www.euronews.com/2026/12/07/ai-benefits-for-businesses-where-in-europe-are-they-most-visible-so-far-and-what-are-they).
 
 Only about 21% of those users said in the 2026 survey that the benefits were already visible.
-
-[HASAN 1: a pattern you have seen in how executives build their first AI shortlist, for example which functions it comes from]
 
 I do not read that 2026 figure as a verdict on AI. I read it as a sign that many firms have looked for value where it is easiest to count, and that savings spread thinly across many teams are hard to see in any single result.
 
