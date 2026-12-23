@@ -22,7 +22,7 @@ faq:
   - q: "What makes a good first process for an AI agent?"
     a: "Work that waits at hand-offs between people and systems, in high volume, where each step can be checked against a record and a wrong action can be reversed at low cost. It should have one owner and a result already measured, such as time to resolve a case, so the effect of the agent can be compared."
 author: Hasan Jaffal
-last-updated: 2026-12-21
+last-updated: 2026-12-23
 ---
 
 ## Why is the usual first question about AI agents the wrong one?
@@ -32,8 +32,6 @@ Most conversations about AI agents start with capability: which tasks can an age
 An AI agent, in the sense used here, is software that uses a language model to plan and carry out a sequence of steps across systems: reading a request, looking up records, drafting a reply and updating a case. That ability to act is what makes the choice of where to put the first one a business decision rather than a technical one.
 
 The early pattern is uneven. In an [EY survey published in December 2026](https://www.prnewswire.co.uk/news-releases/ey-survey-organizations-with-connected-ai-agent-controls-more-likely-to-report-greater-savings-and-to-reinvest-in-growth-302957206.html), 83% of organisations using agents applied them to lower-risk internal tasks such as knowledge search and document summaries, yet 41% already let agents make or approve material business decisions. In the same 2026 survey, 99% reported at least one agent issue or near miss in the previous 12 months.
-
-[HASAN 1: a pattern you have seen in where organisations point their first AI agent, for example a summary tool or a high-profile decision]
 
 I read those 2026 figures as two ends of one mistake. One end keeps agents where they cannot change a result; the other hands them decisions before anyone knows how they fail.
 
